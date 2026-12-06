@@ -1,0 +1,649 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Mon planning du soir</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Gabarito:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout : une page de journal de classe — réserve de cartes à gauche, feuille quadrillée 16h30→20h30 à droite */
+:root{
+  --paper:#F4F6FA; --sheet:#FFFFFF; --ink:#1B2340; --ink-2:#56617C; --line:#D9DFEA;
+  --grid:#EDF0F6; --grid-strong:#DCE2EE;
+  --accent:#2747C9; --accent-ink:#FFFFFF; --hl:#FFE14D; --hl-ink:#1B2340;
+  --danger:#C93434; --danger-bg:#FBE8E8; --ok:#1C8A57; --ok-bg:#E2F3E9; --warn:#B76A00; --warn-bg:#FFF1DC;
+  --c-ecole:#DFE7FF; --b-ecole:#3B5BDB;
+  --c-corps:#D9F2E3; --b-corps:#2B9A5E;
+  --c-famille:#FFE6CC; --b-famille:#D9731A;
+  --c-loisirs:#ECDFFB; --b-loisirs:#7D4CC2;
+  --c-trajet:#E5E8EF; --b-trajet:#69728A;
+  --c-imprevu:#FFDADA; --b-imprevu:#C93434;
+  --f-display:"Gabarito", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --px:2.6px;
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#11141C; --sheet:#191E2A; --ink:#E8ECF6; --ink-2:#9BA5BC; --line:#2C3446;
+  --grid:#1F2533; --grid-strong:#2A3243;
+  --accent:#8198FF; --accent-ink:#0E1220; --hl:#E9C93A; --hl-ink:#141720;
+  --danger:#FF7070; --danger-bg:#3A1D21; --ok:#52C78F; --ok-bg:#16302A; --warn:#F2A845; --warn-bg:#36290F;
+  --c-ecole:#212C52; --b-ecole:#8198FF;
+  --c-corps:#173527; --b-corps:#52C78F;
+  --c-famille:#3D2B17; --b-famille:#F0A050;
+  --c-loisirs:#2F2347; --b-loisirs:#B78FF2;
+  --c-trajet:#262B37; --b-trajet:#9BA5BC;
+  --c-imprevu:#401F23; --b-imprevu:#FF7070;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#11141C; --sheet:#191E2A; --ink:#E8ECF6; --ink-2:#9BA5BC; --line:#2C3446;
+  --grid:#1F2533; --grid-strong:#2A3243;
+  --accent:#8198FF; --accent-ink:#0E1220; --hl:#E9C93A; --hl-ink:#141720;
+  --danger:#FF7070; --danger-bg:#3A1D21; --ok:#52C78F; --ok-bg:#16302A; --warn:#F2A845; --warn-bg:#36290F;
+  --c-ecole:#212C52; --b-ecole:#8198FF;
+  --c-corps:#173527; --b-corps:#52C78F;
+  --c-famille:#3D2B17; --b-famille:#F0A050;
+  --c-loisirs:#2F2347; --b-loisirs:#B78FF2;
+  --c-trajet:#262B37; --b-trajet:#9BA5BC;
+  --c-imprevu:#401F23; --b-imprevu:#FF7070;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --hl-ink:#141720; } }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible,.block:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* En-tête */
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+header h1{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:800;letter-spacing:-.01em}
+header h1 mark{background:linear-gradient(transparent 55%, var(--hl) 55%);color:inherit;padding:0 .1em}
+header p{margin:4px 0 0;color:var(--ink-2)}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;font-size:.9rem;color:var(--ink-2)}
+.ghost:hover{border-color:var(--ink-2);color:var(--ink)}
+.ghost.armed{border-color:var(--danger);color:var(--danger);background:var(--danger-bg)}
+
+/* Étapes */
+.stepper{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.stepper li{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;border:1.5px solid var(--line);color:var(--ink-2);font-weight:700;font-size:.92rem;background:var(--sheet)}
+.stepper .n{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--grid-strong);font-family:var(--f-mono);font-size:.8rem}
+.stepper li.now{border-color:var(--ink);color:var(--ink)}
+.stepper li.now .n{background:var(--hl);color:var(--hl-ink)}
+.stepper li.done .n{background:var(--ok);color:var(--sheet)}
+
+/* Panneau de consignes */
+.panel{background:var(--sheet);border:1.5px solid var(--line);border-radius:14px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px 28px}
+.panel h2{font-size:1.35rem;font-weight:700}
+.panel .eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:4px}
+.panel p{margin:8px 0 0;max-width:62ch}
+.panel .side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel label{font-weight:700;font-size:.92rem}
+textarea{width:100%;min-height:76px;resize:vertical;border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--paper);color:var(--ink);font:inherit;font-size:.95rem}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.primary{background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:10px 20px;font-weight:700}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.hint{font-size:.88rem;color:var(--ink-2)}
+@media (max-width:760px){.panel{grid-template-columns:1fr}}
+
+/* Ciseaux */
+.scissors{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.scissor{display:inline-flex;align-items:center;gap:6px;border:1.5px dashed var(--b-imprevu);color:var(--b-imprevu);border-radius:999px;padding:4px 12px 4px 8px;font-weight:700;font-size:.9rem}
+.scissor.used{border-style:solid;border-color:var(--line);color:var(--ink-2);text-decoration:line-through}
+
+/* Imprévus */
+.deck{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.icard{width:108px;height:142px;border-radius:12px;border:0;background:repeating-linear-gradient(135deg,var(--b-imprevu) 0 10px,var(--danger) 10px 20px);color:var(--sheet);font-family:var(--f-display);font-size:2.4rem;font-weight:800;box-shadow:0 3px 0 var(--line);transition:transform .15s}
+.icard:hover{transform:translateY(-4px) rotate(-1.5deg)}
+.reveal{margin-top:14px;border:2px solid var(--b-imprevu);background:var(--c-imprevu);border-radius:12px;padding:14px 16px;max-width:62ch;animation:pop .35s ease-out}
+.reveal .tag{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--b-imprevu)}
+.reveal h3{font-size:1.2rem;margin-top:2px}
+.reveal p{margin:6px 0 0}
+.reveal .effect{font-size:.9rem;color:var(--ink-2)}
+@keyframes pop{from{transform:scale(.94);opacity:.4}to{transform:none;opacity:1}}
+
+/* Espace de travail */
+.work{display:grid;grid-template-columns:minmax(250px,330px) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.work{grid-template-columns:1fr}}
+.col{background:var(--sheet);border:1.5px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.col-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.col-head h2{font-size:1.1rem;font-weight:700}
+.col-head .meta{font-family:var(--f-mono);font-size:.8rem;color:var(--ink-2)}
+#reserve{display:flex;flex-direction:column;gap:8px;min-height:70px;border-radius:10px}
+#reserve:empty::after{content:"Toutes les activités sont sur ta ligne du temps.";color:var(--ink-2);font-size:.9rem;padding:14px;border:1.5px dashed var(--line);border-radius:10px;text-align:center}
+.removed{margin-top:14px;border-top:1.5px dashed var(--line);padding-top:10px}
+.removed h3{font-size:.85rem;font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);margin-bottom:6px}
+.removed ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.removed li{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.9rem;color:var(--ink-2)}
+.removed s{text-decoration-thickness:2px}
+.link{background:none;border:0;color:var(--accent);font-weight:700;font-size:.85rem;padding:2px 4px;text-decoration:underline}
+
+/* Cartes */
+.block{position:relative;border-radius:var(--radius);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.face{display:flex;align-items:center;gap:8px;height:100%;padding:6px 6px 6px 10px;border-radius:var(--radius);background:var(--cbg);border-left:5px solid var(--cb);min-width:0}
+.cat-ecole{--cbg:var(--c-ecole);--cb:var(--b-ecole)}
+.cat-corps{--cbg:var(--c-corps);--cb:var(--b-corps)}
+.cat-famille{--cbg:var(--c-famille);--cb:var(--b-famille)}
+.cat-loisirs{--cbg:var(--c-loisirs);--cb:var(--b-loisirs)}
+.cat-trajet{--cbg:var(--c-trajet);--cb:var(--b-trajet)}
+.cat-imprevu{--cbg:var(--c-imprevu);--cb:var(--b-imprevu)}
+.info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.name{font-weight:700;font-size:.93rem;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dur{font-family:var(--f-mono);font-size:.76rem;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tight .info{flex-direction:row;align-items:baseline;justify-content:flex-start;gap:8px}
+.tight .name{-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;display:block}
+.badge{display:inline-block;font-family:var(--f-mono);font-size:.68rem;font-weight:700;padding:1px 6px;border-radius:4px;background:var(--sheet);color:var(--cb);margin-left:4px;vertical-align:middle;letter-spacing:.02em}
+.tools{display:flex;gap:3px;flex-shrink:0}
+.ib{width:30px;height:30px;display:grid;place-items:center;border-radius:7px;border:0;background:color-mix(in srgb, var(--sheet) 70%, transparent);color:var(--ink)}
+.ib:hover{background:var(--sheet)}
+.ib svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib.cut{color:var(--b-imprevu)}
+.rcard{cursor:grab}
+.rcard .face{min-height:52px}
+.rcard.new .face{box-shadow:0 0 0 2.5px var(--hl)}
+.durbar{height:4px;border-radius:2px;background:var(--cb);opacity:.55;margin-top:4px}
+.sortable-ghost{opacity:.35}
+.sortable-chosen .face{box-shadow:0 6px 18px rgba(0,0,0,.18)}
+
+/* Feuille de temps */
+.status{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin-bottom:12px;padding:10px 12px;border-radius:10px;background:var(--paper)}
+.status .big{font-family:var(--f-mono);font-weight:700;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.status .lbl{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-2);font-weight:700;display:block}
+.status .bad{color:var(--danger)} .status .good{color:var(--ok)}
+.track{display:grid;grid-template-columns:52px minmax(0,1fr);padding-top:10px;padding-bottom:10px}
+.ruler{position:relative}
+.ruler span{position:absolute;right:8px;transform:translateY(-50%);font-family:var(--f-mono);font-size:.74rem;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ruler span.h{color:var(--ink);font-weight:700}
+.ruler span.endlbl{color:var(--danger);font-weight:700}
+.lane{position:relative;border-left:2px solid var(--grid-strong);
+  background-image:linear-gradient(var(--grid-strong) 1px, transparent 1px),linear-gradient(var(--grid) 1px, transparent 1px);
+  background-size:100% calc(var(--px) * 60),100% calc(var(--px) * 15)}
+.overzone{position:absolute;left:0;right:0;bottom:0;background:repeating-linear-gradient(45deg,var(--danger-bg) 0 8px,transparent 8px 16px);pointer-events:none}
+.endline{position:absolute;left:-2px;right:0;border-top:2.5px dashed var(--danger);pointer-events:none;z-index:2}
+.endline b{position:absolute;right:4px;top:2px;font-family:var(--f-mono);font-size:.72rem;color:var(--danger);background:var(--sheet);padding:0 5px;border-radius:4px}
+#tl{position:relative;z-index:1;display:flex;flex-direction:column;padding-left:6px}
+#tl .block{padding:1px 0}
+#tl .face{padding-left:8px}
+.time{font-family:var(--f-mono);font-weight:700;font-size:.8rem;font-variant-numeric:tabular-nums;min-width:42px}
+.gap{display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--ink-2);font-style:italic;border:1.5px dashed var(--line);border-radius:var(--radius);margin:1px 0;background:color-mix(in srgb, var(--sheet) 60%, transparent)}
+.block.over .face{outline:2px solid var(--danger);outline-offset:-2px}
+.block.conflict .face{outline:2.5px solid var(--danger);outline-offset:-2.5px}
+.block.locked .face{background-image:repeating-linear-gradient(135deg,transparent 0 9px,color-mix(in srgb, var(--cb) 12%, transparent) 9px 18px)}
+.pin{font-family:var(--f-mono);font-size:.7rem;font-weight:700;color:var(--cb)}
+.empty{position:absolute;inset:0 0 auto 0;top:30px;text-align:center;color:var(--ink-2);font-size:.95rem;padding:0 20px;pointer-events:none;z-index:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:.8rem;color:var(--ink-2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--cb);margin-right:5px;vertical-align:-1px}
+
+/* Fenêtre de coupe */
+.overlay{position:fixed;inset:0;background:rgba(10,14,25,.45);display:grid;place-items:center;z-index:50;padding:max(16px, env(safe-area-inset-left, 0px))}
+.modal{background:var(--sheet);border-radius:14px;padding:20px;max-width:430px;width:100%;border:1.5px solid var(--line)}
+.modal h3{font-size:1.2rem}
+.modal p{margin:6px 0 12px;color:var(--ink-2);font-size:.93rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 12px;font-family:var(--f-mono);font-size:.85rem}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.danger{background:var(--danger-bg);color:var(--danger);border:1.5px solid var(--danger);border-radius:999px;padding:8px 16px;font-weight:700}
+.modal .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:16px;align-items:center}
+
+/* Bilan */
+.bilan{display:flex;flex-direction:column;gap:18px}
+.card2{background:var(--sheet);border:1.5px solid var(--line);border-radius:14px;padding:18px 20px;min-width:0}
+.card2 h2{font-size:1.2rem;margin-bottom:10px}
+.namefield{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.namefield input{border:1.5px solid var(--line);border-radius:8px;padding:8px 11px;background:var(--paper);color:var(--ink);font:inherit;min-width:0;flex:1;max-width:320px}
+.evo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mini{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.minibar{position:relative;width:min(100%,120px);border-radius:8px;background:var(--paper);border:1.5px solid var(--line);overflow:hidden}
+.minibar div.seg{position:absolute;left:0;right:0;background:var(--cbg);border-top:1px solid var(--sheet);border-left:4px solid var(--cb)}
+.minibar .mend{position:absolute;left:0;right:0;border-top:2px dashed var(--danger)}
+.mini .cap{font-size:.85rem;text-align:center}
+.mini .cap b{display:block;font-family:var(--f-display)}
+.mini .cap span{font-family:var(--f-mono);font-size:.78rem}
+.sched{width:100%;border-collapse:collapse;font-size:.93rem}
+.sched td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.sched td:first-child{font-family:var(--f-mono);white-space:nowrap;font-variant-numeric:tabular-nums;width:1%}
+.sched td.d{font-family:var(--f-mono);color:var(--ink-2);text-align:right;white-space:nowrap}
+.sched i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--cb);margin-right:7px}
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.checks li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:9px;font-size:.94rem}
+.checks li .ic{font-family:var(--f-mono);font-weight:700;flex-shrink:0;width:20px;text-align:center}
+.checks .ok{background:var(--ok-bg)} .checks .ok .ic{color:var(--ok)}
+.checks .ko{background:var(--danger-bg)} .checks .ko .ic{color:var(--danger)}
+.checks .tip{background:var(--warn-bg)} .checks .tip .ic{color:var(--warn)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:760px){.two{grid-template-columns:1fr}.evo{gap:8px}}
+.notes dt{font-weight:700;font-size:.9rem;margin-top:10px}
+.notes dd{margin:3px 0 0;white-space:pre-wrap;color:var(--ink-2)}
+.toast{font-size:.88rem;color:var(--ok);font-weight:700}
+pre.copytxt{white-space:pre-wrap;font-family:var(--f-mono);font-size:.8rem;background:var(--paper);padding:12px;border-radius:8px;max-height:220px;overflow:auto}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Mon <mark>planning</mark> du soir</h1>
+      <p>Tu rentres de l'école. Il est 16h30 et tu as jusqu'à 20h30. Comment t'organises-tu ?</p>
+    </div>
+    <button class="ghost" id="resetBtn" data-act="reset">Recommencer</button>
+  </header>
+
+  <ol class="stepper" id="stepper"></ol>
+  <section class="panel" id="panel"></section>
+  <section class="work" id="work">
+    <div class="col">
+      <div class="col-head"><h2>Mes activités</h2><span class="meta" id="resMeta"></span></div>
+      <div id="reserve"></div>
+      <div id="removedBox"></div>
+    </div>
+    <div class="col">
+      <div class="col-head"><h2>Ma ligne du temps</h2><span class="meta">16h30 → 20h30 · 4h00</span></div>
+      <div class="status" id="status"></div>
+      <div class="track" id="track">
+        <div class="ruler" id="ruler"></div>
+        <div class="lane" id="lane">
+          <div class="overzone" id="overzone"></div>
+          <div class="endline" id="endline"><b>20h30 · fin</b></div>
+          <div class="empty" id="empty">Touche une activité pour la placer ici,<br>ou fais-la glisser sur la ligne du temps.</div>
+          <div id="tl"></div>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="cat-ecole"><i></i>École</span>
+        <span class="cat-corps"><i></i>Corps &amp; sport</span>
+        <span class="cat-famille"><i></i>Famille &amp; maison</span>
+        <span class="cat-loisirs"><i></i>Loisirs</span>
+        <span class="cat-trajet"><i></i>Trajet</span>
+        <span class="cat-imprevu"><i></i>Imprévu</span>
+      </div>
+    </div>
+  </section>
+  <section class="bilan" id="bilan" hidden></section>
+</div>
+<div id="modalRoot"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+<script>
+(function(){
+const PX = 2.6, DAY = 240, START = 16*60+30, MAX_CUTS = 2, KEY = 'planning-soir-v1';
+const BASE = [
+  {id:'reviser', name:'Réviser un contrôle de demain', dur:45, cat:'ecole'},
+  {id:'devoirs', name:'Faire ses devoirs', dur:25, cat:'ecole'},
+  {id:'sport',   name:'Entraînement sportif ou activité', dur:75, cat:'corps'},
+  {id:'ecrans',  name:'Écrans / détente avec les amis', dur:60, cat:'loisirs'},
+  {id:'douche',  name:'Douche', dur:20, cat:'corps'},
+  {id:'repas',   name:'Repas en famille', dur:25, cat:'famille'},
+  {id:'aider',   name:'Aider à la maison (repas, frère, sœur…)', dur:30, cat:'famille'},
+  {id:'lire',    name:'Lire un peu', dur:20, cat:'ecole'},
+  {id:'ranger',  name:'Ranger son bureau et préparer ses affaires', dur:15, cat:'ecole'},
+  {id:'trajet',  name:'Trajet retour', dur:20, cat:'trajet', noCut:true},
+];
+const IMPREVUS = {
+  retard:{title:'Tu as 30 minutes de retard', text:'Tu as 30 minutes de retard en rentrant chez toi.', effect:'Un bloc « Retard » de 30 min est ajouté au début de ta soirée. Il ne peut pas bouger : réorganise le reste.'},
+  francais:{title:'Le français oublié', text:'Tu as oublié qu’il faut étudier le français, or tu dois déjà étudier les maths. Étudier le français coûte 40 min.', effect:'Une nouvelle carte « Étudier le français – 40 min » arrive dans tes activités. Trouve-lui une place.'},
+  repas:{title:'Repas à 20h00', text:'Le repas sera prêt à 20h00, tu n’as pas le choix.', effect:'Le repas en famille est maintenant fixé à 20h00 (il est revenu dans ton planning s’il n’y était pas). Organise le reste autour.'}
+};
+const STEPS = ['Organiser','Couper','Imprévu','Bilan'];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = m => { const t = START + m, h = Math.floor(t/60), mm = t%60; return h + 'h' + String(mm).padStart(2,'0'); };
+const fmtDur = d => d < 60 ? d + ' min' : Math.floor(d/60) + 'h' + String(d%60).padStart(2,'0');
+const ICON = {
+  up:'<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>',
+  down:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+  back:'<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-2"/></svg>',
+  add:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  cut:'<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>'
+};
+
+function fresh(){
+  const cards = {};
+  BASE.forEach(b => cards[b.id] = {...b, cur:b.dur, cut:null});
+  return {step:1, cards, timeline:[], reserve:BASE.map(b=>b.id), removed:[], imprevu:null, notes:{1:'',2:'',3:''}, snaps:{}, student:''};
+}
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) { S = null; }
+if (!S || !S.cards || !Array.isArray(S.timeline)) S = fresh();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+
+const cutsUsed = () => Object.values(S.cards).filter(c => c.cut).length;
+
+function layout(){
+  let t = 0; const rows = [];
+  for (const id of S.timeline){
+    const c = S.cards[id]; let conflict = false;
+    if (c.fixedStart != null){
+      if (t < c.fixedStart){ rows.push({gap:true, start:t, dur:c.fixedStart - t}); t = c.fixedStart; }
+      else if (t > c.fixedStart) conflict = true;
+    }
+    rows.push({id, start:t, dur:c.cur, conflict});
+    t += c.cur;
+  }
+  return {rows, end:t};
+}
+function enforce(){
+  const i = S.timeline.indexOf('retard');
+  if (i > 0){ S.timeline.splice(i,1); S.timeline.unshift('retard'); }
+}
+
+/* ---------- Rendu ---------- */
+function render(){
+  renderStepper(); renderPanel();
+  const isBilan = S.step === 4;
+  $('#work').hidden = isBilan; $('#bilan').hidden = !isBilan;
+  if (isBilan) renderBilan(); else { renderReserve(); renderTimeline(); }
+  save();
+}
+
+function renderStepper(){
+  $('#stepper').innerHTML = STEPS.map((s,i) => {
+    const n = i+1, cls = n === S.step ? 'now' : n < S.step ? 'done' : '';
+    return `<li class="${cls}"><span class="n">${n < S.step ? '✓' : (n===4?'★':n)}</span>${s}</li>`;
+  }).join('');
+}
+
+function renderPanel(){
+  const p = $('#panel'); let main = '', side = '';
+  const total = BASE.reduce((a,b)=>a+b.dur,0);
+  if (S.step === 1){
+    main = `<div class="eyebrow">Étape 1 sur 3</div><h2>Organise ta fin de journée</h2>
+      <p>Place les activités sur ta ligne du temps dans l'ordre que tu choisis. Attention : il y a <b>${fmtDur(total)}</b> d'activités pour seulement <b>4h00</b> de temps. Tout ne rentrera pas ! À toi de décider ce qui passe en premier et ce que tu laisses de côté.</p>
+      <p class="hint">Touche une carte pour l'ajouter en bas du planning. Glisse les blocs ou utilise les flèches pour changer l'ordre.</p>
+      <div class="actions"><button class="primary" data-act="next" ${S.timeline.length? '' : 'disabled'}>Passer à l'étape 2 →</button>${S.timeline.length? '' : '<span class="hint">Place au moins une activité pour continuer.</span>'}</div>`;
+    side = noteBox(1, 'Qu’as-tu mis en priorité ? Pourquoi ?');
+  } else if (S.step === 2){
+    const left = MAX_CUTS - cutsUsed();
+    const sc = Array.from({length:MAX_CUTS}, (_,i) => `<span class="scissor ${i < cutsUsed() ? 'used':''}">✂ Coup n°${i+1}</span>`).join('');
+    main = `<div class="eyebrow">Étape 2 sur 3</div><h2>Tu as le droit de couper 2 cartes</h2>
+      <p>Utilise tes 2 coups de ciseaux pour gagner du temps. Chaque coup permet de <b>raccourcir</b> une activité ou de la <b>supprimer</b>. Appuie sur ✂ sur une carte. Ensuite, réaménage ton planning pour qu'il tienne avant 20h30.</p>
+      <div class="scissors">${sc}<span class="hint">${left ? `Il te reste ${left} coup${left>1?'s':''}.` : 'Tu as utilisé tes deux coups.'}</span></div>
+      <div class="actions"><button class="primary" data-act="next">Passer à l'étape 3 →</button></div>`;
+    side = noteBox(2, 'Quelles activités as-tu coupées ? Pourquoi celles-là ?');
+  } else if (S.step === 3){
+    let body;
+    if (!S.imprevu){
+      body = `<p>Un imprévu va bousculer ta soirée. Choisis une carte au hasard.</p>
+        <div class="deck">${[0,1,2].map(i=>`<button class="icard" data-act="draw" aria-label="Tirer la carte ${i+1}">?</button>`).join('')}</div>`;
+    } else {
+      const im = IMPREVUS[S.imprevu];
+      body = `<div class="reveal"><div class="tag">Imprévu</div><h3>${esc(im.title)}</h3><p>${esc(im.text)}</p><p class="effect">${esc(im.effect)}</p></div>
+        <p class="hint">Déplace tes activités ou remets-en dans tes activités pour adapter ton planning. Tu ne peux plus couper.</p>
+        <div class="actions"><button class="primary" data-act="next">Voir mon bilan →</button></div>`;
+    }
+    main = `<div class="eyebrow">Étape 3 sur 3</div><h2>Un imprévu !</h2>${body}`;
+    side = S.imprevu ? noteBox(3, 'Comment as-tu réagi à l’imprévu ? Qu’as-tu sacrifié ?') : '<div class="hint">Une fois l’imprévu tiré, tu pourras expliquer comment tu t’es adapté.</div>';
+  } else {
+    main = `<div class="eyebrow">Terminé</div><h2>Ton bilan</h2><p>Voici comment ton planning a évolué et ce qu'on peut en retenir. Il n'y a pas une seule bonne réponse : l'important, c'est de pouvoir expliquer tes choix.</p>`;
+    side = `<div class="namefield"><label for="student">Ton prénom</label><input id="student" type="text" value="${esc(S.student||'')}" placeholder="Prénom" autocomplete="off"></div>`;
+  }
+  p.innerHTML = `<div style="min-width:0">${main}</div><div class="side">${side}</div>`;
+}
+function noteBox(n, q){
+  return `<label for="note${n}">${q}</label><textarea id="note${n}" data-note="${n}" placeholder="Écris ici ta réflexion…">${esc(S.notes[n]||'')}</textarea>`;
+}
+
+function cardInfo(c){
+  let badge = '';
+  if (c.cut === 'short') badge = `<span class="badge">✂ ${c.dur}→${c.cur}</span>`;
+  if (c.isNew) badge = `<span class="badge">NOUVEAU</span>`;
+  return badge;
+}
+
+function renderReserve(){
+  const r = $('#reserve');
+  const maxD = 75;
+  r.innerHTML = S.reserve.map(id => {
+    const c = S.cards[id];
+    const canCut = S.step === 2 && !c.noCut && !c.cut && cutsUsed() < MAX_CUTS;
+    return `<div class="block rcard cat-${c.cat} ${c.isNew?'new':''}" data-id="${id}" tabindex="0">
+      <div class="face" data-act="add" data-id="${id}">
+        <div class="info"><span class="name">${esc(c.name)}${cardInfo(c)}</span><span class="dur">${fmtDur(c.cur)}</span><div class="durbar" style="width:${Math.round(c.cur/maxD*100)}%"></div></div>
+        <div class="tools">
+          ${canCut ? `<button class="ib cut" data-act="cut" data-id="${id}" aria-label="Couper ${esc(c.name)}" title="Couper">${ICON.cut}</button>` : ''}
+          ${S.step===2 && c.cut==='short' ? `<button class="link" data-act="uncut" data-id="${id}">Annuler</button>` : ''}
+          <button class="ib" data-act="add" data-id="${id}" aria-label="Ajouter au planning" title="Ajouter au planning">${ICON.add}</button>
+        </div>
+      </div></div>`;
+  }).join('');
+  const resTotal = S.reserve.reduce((a,id)=>a+S.cards[id].cur,0);
+  $('#resMeta').textContent = S.reserve.length ? `${S.reserve.length} hors planning · ${fmtDur(resTotal)}` : '';
+  const rb = $('#removedBox');
+  rb.innerHTML = S.removed.length ? `<div class="removed"><h3>Supprimées aux ciseaux</h3><ul>${S.removed.map(id=>`<li><s>${esc(S.cards[id].name)} (${fmtDur(S.cards[id].dur)})</s>${S.step===2?`<button class="link" data-act="uncut" data-id="${id}">Remettre</button>`:''}</li>`).join('')}</ul></div>` : '';
+}
+
+function renderTimeline(){
+  const {rows, end} = layout();
+  const maxT = Math.max(DAY, Math.ceil(end/30)*30);
+  $('#lane').style.minHeight = (maxT*PX) + 'px';
+  $('#ruler').style.minHeight = (maxT*PX) + 'px';
+  let labels = '';
+  for (let m = 0; m <= maxT; m += 30){
+    const cls = m === DAY ? 'endlbl' : ((START+m)%60===0 ? 'h' : '');
+    labels += `<span class="${cls}" style="top:${m*PX}px">${fmt(m)}</span>`;
+  }
+  $('#ruler').innerHTML = labels;
+  $('#endline').style.top = (DAY*PX) + 'px';
+  $('#overzone').style.top = (DAY*PX) + 'px';
+  $('#overzone').hidden = end <= DAY;
+  $('#empty').hidden = S.timeline.length > 0;
+
+  const tl = $('#tl'); tl.style.minHeight = (DAY*PX) + 'px';
+  const n = S.timeline.length;
+  tl.innerHTML = rows.map(row => {
+    const h = row.dur * PX;
+    if (row.gap) return `<div class="gap" style="height:${h - 2}px">Temps libre · ${fmtDur(row.dur)}</div>`;
+    const c = S.cards[row.id], idx = S.timeline.indexOf(row.id);
+    const over = row.start + row.dur > DAY;
+    const locked = c.locked;
+    const tight = row.dur <= 20;
+    const canCut = S.step === 2 && !c.noCut && !c.cut && cutsUsed() < MAX_CUTS;
+    const canBack = !locked && c.fixedStart == null;
+    const firstMovable = S.timeline[0] === 'retard' ? 1 : 0;
+    const pin = c.fixedStart != null && !locked ? `<span class="pin"> · fixé à ${fmt(c.fixedStart)}</span>` : '';
+    const warn = row.conflict ? ` · doit commencer à ${fmt(c.fixedStart)} !` : (over ? ' · dépasse 20h30' : '');
+    return `<div class="block cat-${c.cat} ${locked?'locked':''} ${row.conflict?'conflict':''} ${over?'over':''} ${tight?'tight':''}" data-id="${row.id}" style="height:${h}px">
+      <div class="face">
+        <span class="time">${fmt(row.start)}</span>
+        <div class="info"><span class="name">${esc(c.name)}${cardInfo(c)}</span><span class="dur">${fmtDur(c.cur)} → ${fmt(row.start+row.dur)}${pin}${warn}</span></div>
+        <div class="tools">
+          ${canCut ? `<button class="ib cut" data-act="cut" data-id="${row.id}" aria-label="Couper" title="Couper">${ICON.cut}</button>` : ''}
+          ${S.step===2 && c.cut==='short' ? `<button class="link" data-act="uncut" data-id="${row.id}">Annuler</button>` : ''}
+          ${!locked && S.step < 4 ? `
+          <button class="ib" data-act="up" data-id="${row.id}" ${idx<=firstMovable?'disabled':''} aria-label="Monter" title="Plus tôt">${ICON.up}</button>
+          <button class="ib" data-act="down" data-id="${row.id}" ${idx>=n-1?'disabled':''} aria-label="Descendre" title="Plus tard">${ICON.down}</button>
+          ${canBack ? `<button class="ib" data-act="back" data-id="${row.id}" aria-label="Retirer du planning" title="Retirer du planning">${ICON.back}</button>` : ''}` : ''}
+        </div>
+      </div></div>`;
+  }).join('');
+
+  const diff = DAY - end;
+  const conflicts = rows.some(r => r.conflict);
+  $('#status').innerHTML = `
+    <div><span class="lbl">Fin prévue</span><span class="big ${end>DAY?'bad':'good'}">${S.timeline.length? fmt(end) : '—'}</span></div>
+    <div><span class="lbl">${diff>=0?'Marge':'Dépassement'}</span><span class="big ${diff<0?'bad':'good'}">${fmtDur(Math.abs(diff))}</span></div>
+    <div><span class="lbl">Activités placées</span><span class="big">${S.timeline.length}</span></div>
+    ${conflicts ? `<div class="bad" style="font-weight:700">Le repas doit commencer à 20h00 : avance-le ou libère du temps avant.</div>` : ''}`;
+}
+
+/* ---------- Bilan ---------- */
+function snapshot(){
+  const {rows, end} = layout();
+  return {end, rows: rows.map(r => r.gap ? {gap:true,start:r.start,dur:r.dur} : {name:S.cards[r.id].name, cat:S.cards[r.id].cat, start:r.start, dur:r.dur})};
+}
+function checks(){
+  const {rows, end} = layout(); const out = [];
+  const pos = id => rows.find(r => r.id === id);
+  out.push(end <= DAY ? ['ok', `Ton planning se termine à ${fmt(end)}, avant 20h30.`] : ['ko', `Ton planning se termine à ${fmt(end)} : il dépasse 20h30 de ${fmtDur(end-DAY)}.`]);
+  out.push(pos('reviser') ? ['ok','Tu as prévu de réviser ton contrôle de demain.'] : ['ko','Tu n’as pas prévu de réviser ton contrôle de demain. Est-ce un bon choix ?']);
+  if (S.imprevu === 'francais') out.push(pos('francais') ? ['ok','Tu as trouvé 40 minutes pour étudier le français.'] : ['ko','Tu n’as pas placé l’étude du français.']);
+  if (S.imprevu === 'repas'){ const r = pos('repas'); out.push(r && !r.conflict && r.start === 210 ? ['ok','Ton repas en famille commence bien à 20h00.'] : ['ko','Ton repas en famille ne commence pas à 20h00.']); }
+  const firstReal = rows.find(r => !r.gap && r.id !== 'retard');
+  if (pos('trajet') && firstReal && firstReal.id !== 'trajet') out.push(['tip','Le trajet retour n’est pas en premier. Tu dois d’abord rentrer chez toi !']);
+  if (!pos('trajet')) out.push(['tip','Le trajet retour n’est pas dans ton planning. Comment rentres-tu chez toi ?']);
+  const sp = pos('sport'), dc = pos('douche');
+  if (sp && dc && dc.start < sp.start) out.push(['tip','Tu prends ta douche avant le sport. Ne serait-ce pas plus logique après ?']);
+  const ec = pos('ecrans'), firstWork = ['reviser','devoirs','francais'].map(pos).filter(Boolean).sort((a,b)=>a.start-b.start)[0];
+  if (ec && firstWork && ec.start < firstWork.start) out.push(['tip','Tu commences par les écrans avant le travail scolaire. Risques-tu de déborder ?']);
+  if (ec && ec.start + ec.dur >= DAY - 5 && ec.start + ec.dur <= DAY) out.push(['tip','Tu termines ta soirée sur les écrans. Est-ce idéal juste avant d’aller dormir ?']);
+  return out;
+}
+function bilanText(){
+  const {rows, end} = layout();
+  const L = [];
+  L.push('MON PLANNING DU SOIR — BILAN' + (S.student ? ' — ' + S.student : ''));
+  if (S.imprevu) L.push('Imprévu : ' + IMPREVUS[S.imprevu].text);
+  L.push('', 'Planning final :');
+  rows.forEach(r => L.push(`${fmt(r.start)}–${fmt(r.start+r.dur)}  ${r.gap ? 'Temps libre' : S.cards[r.id].name} (${fmtDur(r.dur)})`));
+  L.push(`Fin prévue : ${fmt(end)} ${end<=DAY?'(dans les temps)':'(dépasse 20h30)'}`);
+  if (S.reserve.length) L.push('Laissé de côté : ' + S.reserve.map(id=>S.cards[id].name).join(', '));
+  const cuts = Object.values(S.cards).filter(c=>c.cut).map(c => c.cut==='removed' ? `${c.name} supprimé` : `${c.name} ${c.dur} → ${c.cur} min`);
+  if (cuts.length) L.push('Coupes : ' + cuts.join(' ; '));
+  [1,2,3].forEach(n => { if (S.notes[n]) L.push(`Réflexion étape ${n} : ${S.notes[n]}`); });
+  return L.join('\n');
+}
+function renderBilan(){
+  const {rows, end} = layout();
+  const snaps = [1,2,3].map(n => S.snaps[n]).filter(Boolean);
+  const maxEnd = Math.max(DAY, ...snaps.map(s=>s.end));
+  const H = 230, k = H / maxEnd;
+  const evo = [1,2,3].map(n => {
+    const s = S.snaps[n]; if (!s) return '';
+    const segs = s.rows.map(r => r.gap ? '' : `<div class="seg cat-${r.cat}" style="top:${r.start*k}px;height:${r.dur*k}px" title="${esc(r.name)}"></div>`).join('');
+    return `<div class="mini"><div class="minibar" style="height:${H}px">${segs}<div class="mend" style="top:${DAY*k}px"></div></div>
+      <div class="cap"><b>Étape ${n} · ${STEPS[n-1]}</b><span class="${s.end>DAY?'':''}">fin ${fmt(s.end)}${s.end>DAY?' ✗':' ✓'}</span></div></div>`;
+  }).join('');
+  const sched = rows.map(r => r.gap
+    ? `<tr><td>${fmt(r.start)}–${fmt(r.start+r.dur)}</td><td><em>Temps libre</em></td><td class="d">${fmtDur(r.dur)}</td></tr>`
+    : `<tr class="cat-${S.cards[r.id].cat}"><td>${fmt(r.start)}–${fmt(r.start+r.dur)}</td><td><i></i>${esc(S.cards[r.id].name)}</td><td class="d">${fmtDur(r.dur)}</td></tr>`).join('');
+  const ck = checks().map(([t,m]) => `<li class="${t}"><span class="ic">${t==='ok'?'✓':t==='ko'?'✗':'?'}</span><span>${esc(m)}</span></li>`).join('');
+  const cuts = Object.values(S.cards).filter(c=>c.cut).map(c => c.cut==='removed' ? `<li><s>${esc(c.name)}</s> supprimé</li>` : `<li>${esc(c.name)} : ${fmtDur(c.dur)} → ${fmtDur(c.cur)}</li>`).join('') || '<li>Aucune coupe.</li>';
+  const left = S.reserve.map(id=>`<li>${esc(S.cards[id].name)} (${fmtDur(S.cards[id].cur)})</li>`).join('') || '<li>Rien : tout est placé.</li>';
+  const notes = [1,2,3].map(n => `<dt>Étape ${n} · ${STEPS[n-1]}</dt><dd>${S.notes[n] ? esc(S.notes[n]) : '<em>Pas de réflexion écrite.</em>'}</dd>`).join('');
+  $('#bilan').innerHTML = `
+    <div class="card2"><h2>L’évolution de ton planning</h2><div class="evo">${evo}</div></div>
+    <div class="two">
+      <div class="card2"><h2>Planning final</h2><div style="overflow-x:auto"><table class="sched">${sched || '<tr><td colspan="3">Planning vide.</td></tr>'}</table></div>
+        <p class="hint" style="margin-top:10px">Imprévu : ${S.imprevu ? esc(IMPREVUS[S.imprevu].text) : '—'}</p></div>
+      <div class="card2"><h2>Ce qu’on remarque</h2><ul class="checks">${ck}</ul></div>
+    </div>
+    <div class="two">
+      <div class="card2"><h2>Tes choix</h2>
+        <h3 style="font-size:.95rem;margin-top:4px">Coups de ciseaux</h3><ul>${cuts}</ul>
+        <h3 style="font-size:.95rem;margin-top:10px">Laissé de côté</h3><ul>${left}</ul></div>
+      <div class="card2"><h2>Tes réflexions</h2><dl class="notes" style="margin:0">${notes}</dl></div>
+    </div>
+    <div class="card2"><h2>Partager avec ton professeur</h2>
+      <p class="hint" style="margin:0 0 10px">Copie ce texte et colle-le dans un message ou un document.</p>
+      <pre class="copytxt" id="copytxt">${esc(bilanText())}</pre>
+      <div class="actions"><button class="primary" data-act="copy">Copier mon bilan</button><span class="toast" id="toast" aria-live="polite"></span></div>
+    </div>`;
+}
+
+/* ---------- Actions ---------- */
+function moveTo(id, from, to, index){
+  S[from] = S[from].filter(x => x !== id);
+  if (index == null) S[to].push(id); else S[to].splice(index, 0, id);
+}
+let resetArmed = null;
+function openCut(id){
+  const c = S.cards[id];
+  const opts = []; for (let d = c.dur - 5; d >= 5; d -= 5) opts.push(d);
+  $('#modalRoot').innerHTML = `<div class="overlay" data-act="close"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <h3 id="mt">✂ Couper « ${esc(c.name)} »</h3>
+    <p>Durée actuelle : ${fmtDur(c.dur)}. Choisis une nouvelle durée, ou supprime l’activité. Cela utilise un de tes 2 coups de ciseaux.</p>
+    <div class="chips">${opts.map(d=>`<button class="chip" data-act="doCut" data-id="${id}" data-d="${d}">${fmtDur(d)}</button>`).join('')}</div>
+    <div class="row"><button class="danger" data-act="doRemove" data-id="${id}">Supprimer l’activité</button><button class="ghost" data-act="close">Annuler</button></div>
+  </div></div>`;
+  const first = $('#modalRoot .chip'); if (first) first.focus();
+}
+const closeModal = () => { $('#modalRoot').innerHTML = ''; };
+
+function drawImprevu(){
+  const keys = Object.keys(IMPREVUS);
+  const k = keys[Math.floor(Math.random()*keys.length)];
+  S.imprevu = k;
+  if (k === 'retard'){
+    S.cards.retard = {id:'retard', name:'Retard en rentrant', dur:30, cur:30, cat:'imprevu', locked:true, fixedStart:0, noCut:true, cut:null};
+    S.timeline.unshift('retard');
+  } else if (k === 'francais'){
+    S.cards.francais = {id:'francais', name:'Étudier le français', dur:40, cur:40, cat:'ecole', isNew:true, noCut:true, cut:null};
+    S.reserve.unshift('francais');
+  } else {
+    const c = S.cards.repas; c.fixedStart = 210;
+    if (c.cut === 'removed'){ c.cut = null; c.cur = c.dur; S.removed = S.removed.filter(x=>x!=='repas'); }
+    S.reserve = S.reserve.filter(x=>x!=='repas');
+    if (!S.timeline.includes('repas')){
+      let t = 0, idx = S.timeline.length;
+      for (let i = 0; i < S.timeline.length; i++){ if (t >= 210){ idx = i; break; } t += S.cards[S.timeline[i]].cur; }
+      S.timeline.splice(idx, 0, 'repas');
+    }
+  }
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act, id = el.dataset.id;
+  if (act === 'close'){ if (e.target === el) closeModal(); return; }
+  if (act !== 'reset' && resetArmed){ clearTimeout(resetArmed); resetArmed = null; $('#resetBtn').classList.remove('armed'); $('#resetBtn').textContent = 'Recommencer'; }
+  switch (act){
+    case 'add': if (S.step < 4 && S.reserve.includes(id)){ moveTo(id,'reserve','timeline'); enforce(); render(); } break;
+    case 'back': moveTo(id,'timeline','reserve',0); render(); break;
+    case 'up': case 'down': {
+      const i = S.timeline.indexOf(id), j = act==='up' ? i-1 : i+1;
+      if (j < 0 || j >= S.timeline.length) break;
+      [S.timeline[i], S.timeline[j]] = [S.timeline[j], S.timeline[i]]; enforce(); render(); break; }
+    case 'cut': e.stopPropagation(); openCut(id); break;
+    case 'doCut': { const c = S.cards[id]; c.cur = +el.dataset.d; c.cut = 'short'; closeModal(); render(); break; }
+    case 'doRemove': { const c = S.cards[id]; c.cut = 'removed'; S.timeline = S.timeline.filter(x=>x!==id); S.reserve = S.reserve.filter(x=>x!==id); S.removed.push(id); closeModal(); render(); break; }
+    case 'uncut': { const c = S.cards[id]; if (c.cut === 'removed'){ S.removed = S.removed.filter(x=>x!==id); S.reserve.unshift(id); } c.cut = null; c.cur = c.dur; render(); break; }
+    case 'next': S.snaps[S.step] = snapshot(); S.step++; Object.values(S.cards).forEach(c => { if (S.step===4) c.isNew = false; }); render(); window.scrollTo({top:0, behavior:'smooth'}); break;
+    case 'draw': drawImprevu(); render(); break;
+    case 'copy': {
+      const txt = bilanText(), t = $('#toast');
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents($('#copytxt')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); t.textContent = 'Texte sélectionné : fais Ctrl+C (ou Copier).'; };
+      try { navigator.clipboard.writeText(txt).then(()=>{ t.textContent = 'Bilan copié.'; }, fallback); } catch(err){ fallback(); }
+      break; }
+    case 'reset': {
+      const b = $('#resetBtn');
+      if (!resetArmed){ b.classList.add('armed'); b.textContent = 'Tout effacer ? Clique encore'; resetArmed = setTimeout(()=>{ resetArmed=null; b.classList.remove('armed'); b.textContent='Recommencer'; }, 4000); }
+      else { clearTimeout(resetArmed); resetArmed = null; b.classList.remove('armed'); b.textContent='Recommencer'; S = fresh(); render(); }
+      break; }
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('rcard')){ e.preventDefault(); const id = e.target.dataset.id; if (S.step<4 && S.reserve.includes(id)){ moveTo(id,'reserve','timeline'); enforce(); render(); } }
+});
+document.addEventListener('input', e => {
+  if (e.target.dataset && e.target.dataset.note){ S.notes[e.target.dataset.note] = e.target.value; save(); }
+  if (e.target.id === 'student'){ S.student = e.target.value; save(); }
+});
+
+/* ---------- Glisser-déposer ---------- */
+function sync(){
+  S.timeline = [...$('#tl').querySelectorAll('.block[data-id]')].map(n => n.dataset.id);
+  S.reserve = [...$('#reserve').querySelectorAll('.block[data-id]')].map(n => n.dataset.id);
+  enforce(); render();
+}
+if (window.Sortable){
+  const opts = {
+    group:'plan', animation:150, draggable:'.block', filter:'.locked, button', preventOnFilter:false,
+    delay:140, delayOnTouchOnly:true, ghostClass:'sortable-ghost',
+    onMove: evt => {
+      const c = S.cards[evt.dragged.dataset.id];
+      if (S.step === 4) return false;
+      if (evt.to.id === 'reserve' && c && (c.fixedStart != null || c.locked)) return false;
+    },
+    onEnd: sync
+  };
+  Sortable.create($('#reserve'), opts);
+  Sortable.create($('#tl'), opts);
+}
+render();
+})();
+</script>
+
+</body></html>
